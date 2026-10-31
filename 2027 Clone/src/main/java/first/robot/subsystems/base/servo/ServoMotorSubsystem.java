@@ -4,7 +4,11 @@ import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.driverstation.DriverStation;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.hardware.expansionhub.ExpansionHubMotor.NeutralMode;
 import org.wpilib.system.Timer;
+
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import first.robot.Robot;
 import first.robot.subsystems.base.MotorIO;
@@ -154,5 +158,112 @@ public class ServoMotorSubsystem extends SubsystemBase{
         }
         Logger.recordOutput(logKeyHomeHomed, false);
         return false;
+    }
+
+    public void setMotionMagicConfig(MotionMagicConfigs config) {
+        io.setMotionMagicConfig(config);
+    }
+
+    /**
+     * Sets motor to a % of available voltage (dutyCycle is -1<=dutyCycle <=1 representing 100% neg to 100% positive)
+     */
+    public void setOpenLoopDutyCycle(double dutyCycle) {
+        io.setOpenLoopDutyCycle(dutyCycle);
+        Logger.recordOutput(logKeySetOpenLoopDutyCycle, dutyCycle);
+    }
+
+    public void setVoltageOutput(double voltage) {
+        io.setVoltageOutput(voltage);
+        Logger.recordOutput(logKeySetVoltageOutput, voltage);
+    }
+
+    public void setNeutralMode(NeutralModeValue mode) {
+        io.setNeutralMode(mode);
+        Logger.recordOutput(logKeySetNeutralMode, mode.toString());
+    }
+
+    public void setMechanismPositionSetpoint(double mechanismPosition) {
+        setMechanismPositionSetpoint(mechanismPosition, 0);
+    }
+
+    public void setMechanismPositionSetpoint(double mechanismPosition, int slot) {
+        mechanismPositionSetpoint = mechanismPosition;
+        Logger.recordOutput(logKeySetMechanismPositionSetpoint, mechanismPosition);
+        io.setMechanismPositionSetpoint(mechanismPosition, slot);
+    }
+
+    public void setMotionMagicSetpoint(double mechanismPosition) {
+        setMotionMagicSetpoint(mechanismPosition, 0);
+    }
+
+    public void setMotionMagicSetpoint(double mechanismPosition, int slot) {
+        mechanismPositionSetpoint = mechanismPosition;
+        Logger.recordOutput(logKeySetMotionMagicSetpointPosition, mechanismPosition);
+        Logger.recordOutput(logKeySetMotionMagicSetpointSlot, slot);
+        setMotionMagicSetpoint(mechanismPosition, slot);
+    }
+
+    public void setMotionMagicSetpoint(double mechanismPosition, MotionMagicConfigs config, int slot) {
+        mechanismPositionSetpoint = mechanismPosition;
+        double velocity = config.MotionMagicCruiseVelocity;
+        double acceleration = config.MotionMagicAcceleration;
+        double jerk = config.MotionMagicJerk;
+
+        Logger.recordOutput(logKeySetMotionMagicSetpointDynamicPosition, mechanismPosition);
+        Logger.recordOutput(logKeySetMotionMagicSetpointDynamicVelocity, velocity);
+        Logger.recordOutput(logKeySetMotionMagicSetpointDynamicAccel, acceleration);
+        Logger.recordOutput(logKeySetMotionMagicSetpointDynamicJerk, jerk);
+        Logger.recordOutput(logKeySetMotionMagicSetpointDynamicSlot, slot);
+        io.setMotionMagicSetpoint(mechanismPosition, velocity, acceleration, jerk, slot);
+    }
+
+    public void setMotionMagicSetpoint(
+            double mechanismPosition, MotionMagicConfigs config, double feedfowards, int slot) {
+        mechanismPositionSetpoint = mechanismPosition;
+        double velocity = config.MotionMagicCruiseVelocity;
+        double acceleration = config.MotionMagicAcceleration;
+        double jerk = config.MotionMagicJerk;
+
+        Logger.recordOutput(logKeySetMotionMagicSetpointDynamicPosition, mechanismPosition);
+        Logger.recordOutput(logKeySetMotionMagicSetpointDynamicVelocity, velocity);
+        Logger.recordOutput(logKeySetMotionMagicSetpointDynamicAccel, acceleration);
+        Logger.recordOutput(logKeySetMotionMagicSetpointDynamicJerk, jerk);
+        Logger.recordOutput(logKeySetMotionMagicSetpointDynamicSlot, slot);
+        Logger.recordOutput(logKeySetMotionMagicSetpointDynamicFeedforwards, feedfowards);
+        io.setMotionMagicSetpoint(mechanismPosition, velocity, acceleration, jerk, slot, feedfowards);
+    }
+
+    public void setEncoderPositionAsZero() {
+        Logger.recordOutput(logKeySetEncoderPosition, 0.0);
+        io.setEncoderPositionAsZero();
+    }
+
+    public void setEncoderPositionInMechanismUnits(double mechanismPosition) {
+        Logger.recordOutput(logKeySetEncoderPosition, mechanismPosition);
+        io.setEncoderPositionInMechanismUnits(mechanismPosition);
+    }
+
+    public MotorIO getIO() {
+        return io;
+    }
+
+    public MotorIOInputsAutoLogged getInputs() {
+        return inputs;
+    }
+
+    public ServoMotorSubsystemConfig getConfig() {
+        return config;
+    }
+
+    public double getCurrentMotorPositionRawRotations() {
+        return inputs.motorRawPositionRotations;
+    }
+
+    public double getCurrentMechanismRawPosition() {
+        return inputs.mechanismRawPositionInMechanismUnits;
+    }
+
+    public double getMechanismPositionSetpoint() {
+        return mechanismPositionSetpoint;
     }
 }
