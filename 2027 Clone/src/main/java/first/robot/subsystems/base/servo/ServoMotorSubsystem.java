@@ -2,9 +2,7 @@ package first.robot.subsystems.base.servo;
 
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.SubsystemBase;
-import org.wpilib.driverstation.DriverStation;
 import org.wpilib.driverstation.RobotState;
-import org.wpilib.hardware.expansionhub.ExpansionHubMotor.NeutralMode;
 import org.wpilib.system.Timer;
 
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
