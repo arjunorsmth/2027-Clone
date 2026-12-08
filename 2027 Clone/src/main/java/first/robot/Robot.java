@@ -15,6 +15,16 @@ import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.networktables.BooleanEntry;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.SignalLogger;
+
+import first.robot.util.ConditionalCallbackManager;
+import first.robot.util.StatusSignalRefresher;
 
 /**
  * The VM is configured to automatically run this class, and to call the functions corresponding to
@@ -26,8 +36,13 @@ public class Robot extends LoggedRobot {
   private Command autonomousCommand;
   private RobotContainer robotContainer;
 
+  private final ConditionalCallbackManager callbackManager;
+  private boolean hasEnabled = false;
+  private boolean hasAddedDebugStickyElement = false;
+  private CANBus canbus;
+
   public Robot() {
-    // Record metadata
+    // TODO: Record metadata
     // Logger.recordMetadata("ProjectName", BuildConstants.MAVEN_NAME);
     // Logger.recordMetadata("BuildDate", BuildConstants.BUILD_DATE);
     // Logger.recordMetadata("GitSHA", BuildConstants.GIT_SHA);
@@ -40,6 +55,28 @@ public class Robot extends LoggedRobot {
     //       case 1 -> "Uncommitted changes";
     //       default -> "Unknown";
     //     });
+
+    var nt = NetworkTableInstance.getDefault();
+
+    NetworkTable debugTable = nt.getTable("Debug");
+
+    BooleanEntry debugLoggingEntry =
+        debugTable.getBooleanTopic("Debug Logging").getEntry(false);
+
+    BooleanEntry stickyFaultEntry =
+        debugTable.getBooleanTopic("Sticky Fault").getEntry(false);
+
+    canbus = new CANBus("2026 CANivore");
+
+    callbackManager =
+        new ConditionalCallbackManager(debugLoggingEntry::get);
+
+    callbackManager.registerCallback(() -> {
+        if (!hasAddedDebugStickyElement) {
+            hasAddedDebugStickyElement = true;
+            stickyFaultEntry.set(true);
+        }
+      });
 
     // Set up data receivers & replay source
     switch (Constants.currentMode) {
@@ -62,14 +99,16 @@ public class Robot extends LoggedRobot {
         Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")));
         break;
     }
-
     // Start AdvantageKit logger
     Logger.start();
 
     // Instantiate our RobotContainer. This will perform all our button bindings,
     // and put our autonomous chooser on the dashboard.
-    robotContainer = new RobotContainer();
+    robotContainer = new RobotContainer(callbackManager);
+
+    StatusSignalRefresher.getInstance().finalizeStatusSignals();
   }
+
 
   /** This function is called periodically during all modes. */
   @Override
@@ -83,7 +122,24 @@ public class Robot extends LoggedRobot {
     // finished or interrupted commands, and running subsystem periodic() methods.
     // This must be called from the robot's periodic block in order for anything in
     // the Command-based framework to work.
+
+    StatusSignalRefresher.getInstance().refreshStatusSignals();
+
     CommandScheduler.getInstance().run();
+
+    // Log CANivore status
+    if (RobotBase.isReal()) {
+        var canivoreStatus = canbus.getStatus();
+        SignalLogger.writeBoolean("CANivoreStatus/isOk", canivoreStatus.Status.isOK());
+        SignalLogger.writeString("CANivoreStatus/Status", canivoreStatus.Status.getName());
+        SignalLogger.writeDouble("CANivoreStatus/Utilization", canivoreStatus.BusUtilization);
+        SignalLogger.writeInteger("CANivoreStatus/OffCount", canivoreStatus.BusOffCount);
+        SignalLogger.writeInteger("CANivoreStatus/TxFullCount", canivoreStatus.TxFullCount);
+        SignalLogger.writeInteger("CANivoreStatus/ReceiveErrorCount", canivoreStatus.REC);
+        SignalLogger.writeInteger("CANivoreStatus/TransmitErrorCount", canivoreStatus.TEC);
+    }
+
+    callbackManager.periodic();
 
     // Return to non-RT thread priority (do not modify the first argument)
     // Threads.setCurrentThreadPriority(false, 10);

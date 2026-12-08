@@ -2,13 +2,13 @@ package first.robot.subsystems.base.servo;
 
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.SubsystemBase;
-import org.wpilib.driverstation.RobotState;
 import org.wpilib.system.Timer;
 
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import first.robot.Robot;
+import first.robot.RobotState;
 import first.robot.subsystems.base.MotorIO;
 import first.robot.subsystems.base.MotorIOInputsAutoLogged;
 import first.robot.util.ConditionalCallbackManager;
@@ -72,9 +72,9 @@ public class ServoMotorSubsystem extends SubsystemBase{
         logKeySetMotionMagicSetpointDynamicSlot = motorName + "/API/setMotionMagicSetpointDynamic/Slot";
         logKeySetMotionMagicSetpointDynamicFeedforwards = motorName + "/API/setMotionMagicSetpointDynamic/Feedforwards";
         logKeySetEncoderPosition = motorName + "/API/setEncoderPosition/position";
-        /*callbackManager.registerCallback(() -> {
-            Logger.(motorName, inputs);
-        });*/
+        callbackManager.registerCallback(() -> {
+            Logger.processInputs(motorName, inputs);
+        });
     }
 
     @Override
@@ -131,7 +131,7 @@ public class ServoMotorSubsystem extends SubsystemBase{
         Logger.recordOutput(logKeyHomeHomedMechanismPosition, homedMechanismPosition);
 
         // Do not want to home in disabled
-        if (!RobotState.isDisabled()) {
+        if (!org.wpilib.driverstation.RobotState.isDisabled()) {
             // If velocity is within tolerance, check time spent on homing
             if (Math.abs(inputs.mechanismVelocityPerSecondInMechanismUnits) <= mechanismVelocityPerSecondThreshold) {
                 // If mechanism hasn't homed long enough, keep homing, otherwise stop
@@ -198,7 +198,7 @@ public class ServoMotorSubsystem extends SubsystemBase{
         mechanismPositionSetpoint = mechanismPosition;
         Logger.recordOutput(logKeySetMotionMagicSetpointPosition, mechanismPosition);
         Logger.recordOutput(logKeySetMotionMagicSetpointSlot, slot);
-        setMotionMagicSetpoint(mechanismPosition, slot);
+        io.setMotionMagicSetpoint(mechanismPosition, slot);
     }
 
     public void setMotionMagicSetpoint(double mechanismPosition, MotionMagicConfigs config, int slot) {

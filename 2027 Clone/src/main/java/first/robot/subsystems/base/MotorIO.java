@@ -82,6 +82,8 @@ public interface MotorIO {
     default void setMechanismVelocityPerSecondSetpoint(double mechanismVelocity, int slot) {}
 
     // motionmagic + other
+    default void setMotionMagicSetpoint(double mechanismPosition, int slot) {}
+
     default void setMotionMagicSetpoint(double mechanismPosition, double velocity, double acceleration, double jerk) {
         setMotionMagicSetpoint(mechanismPosition, velocity, acceleration, jerk, 0);
     }

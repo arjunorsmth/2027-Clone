@@ -26,4 +26,52 @@ public class Constants {
     public static class BaseSubsystems {
         public static final double BASE_MOTOR_DEFAULT_ROTOR_TO_SENSOR_RATIO = 1.0;
     }
+
+    public static class IntakeConstants {
+        public static final double INTAKE_DEPLOY_ANGLE = 0.0;
+        public static final double INTAKE_RETRACT_ANGLE = 0.0;
+        public static final double INTAKE_HOME_ZERO = 0.0;
+
+        public static final double INTAKE_DEPLOY_GEAR_RATIO_WITH_UNIT_CONVERSIONS = 0.0;
+        public static final double INTAKE_ROLLER_GEAR_RATIO = 0.0;
+
+        public static final double INTAKE_KP = 0.0;
+        public static final double INTAKE_KI = 0.0;
+        public static final double INTAKE_KD = 0.0;
+        public static final double INTAKE_KS = 0.0;
+        public static final double INTAKE_KV = 0.0;
+        public static final double INTAKE_KG = 0.0;
+
+        public static final double INTAKE_MOTIONMAGIC_VEL = 0.0;
+        public static final double INTAKE_MOTIONMAGIC_ACCEL = 0.0;
+
+        public static final double INTAKE_DEPLOY_STATOR_LIMIT = 0.0;
+        public static final double INTAKE_DEPLOY_SUPPLY_LIMIT = 0.0;
+        public static final double INTAKE_ROLLER_STATOR_LIMIT = 0.0;
+        public static final double INTAKE_ROLLER_SUPPLY_LIMIT = 0.0;
+    }
+
+    public static class ElevatorConstants {
+        public static final double ELEVATOR_ZERO = 0.0;
+        public static final double ELEVATOR_L1 = 0.2;
+        public static final double ELEVATOR_L2 = 0.4;
+        public static final double ELEVATOR_L3 = 0.6;
+        public static final double ELEVATOR_L4 = 1.0;
+        public static final double ELEVATOR_BARGE = 1.3;
+        
+        public static final double ELEVATOR_GEAR_RATIO_WITH_UNIT_CONVERSIONS = 29.167;
+
+        public static final double ELEVATOR_KP = 40.0;
+        public static final double ELEVATOR_KI = 0.0;
+        public static final double ELEVATOR_KD = 0.0;
+        public static final double ELEVATOR_KS = 0.0;
+        public static final double ELEVATOR_KV = 0.0;
+        public static final double ELEVATOR_KG = 0.0;
+
+        public static final double ELEVATOR_MOTIONMAGIC_VEL = 20.0;
+        public static final double ELEVATOR_MOTIONMAGIC_ACCEL = 20.0;
+
+        public static final double ELEVATOR_STATOR_LIMIT = 60.0;
+        public static final double ELEVATOR_SUPPLY_LIMIT = 80.0;
+    }
 }

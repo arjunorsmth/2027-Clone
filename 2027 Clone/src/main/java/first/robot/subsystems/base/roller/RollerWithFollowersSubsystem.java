@@ -3,8 +3,8 @@ package first.robot.subsystems.base.roller;
 import java.util.List;
 
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.driverstation.RobotState;
 
+import first.robot.RobotState;
 import first.robot.subsystems.base.MotorIO;
 import first.robot.subsystems.base.MotorIOInputsAutoLogged;
 import first.robot.subsystems.base.MotorIOTalonFX;

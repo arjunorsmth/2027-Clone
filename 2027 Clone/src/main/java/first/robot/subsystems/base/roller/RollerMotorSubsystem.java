@@ -2,11 +2,11 @@ package first.robot.subsystems.base.roller;
 
 import org.littletonrobotics.junction.Logger;
 import org.wpilib.command2.SubsystemBase;
-import org.wpilib.driverstation.RobotState;
 
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
+import first.robot.RobotState;
 import first.robot.subsystems.base.MotorIO;
 import first.robot.subsystems.base.MotorIOInputsAutoLogged;
 import first.robot.util.ConditionalCallbackManager;

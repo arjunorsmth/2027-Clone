@@ -8,18 +8,31 @@
 package first.robot;
 
 import first.robot.commands.DriveCommands;
+import first.robot.configs.RobotConfiguration;
+import first.robot.configs.RobotIdentity;
 import first.robot.generated.TunerConstants;
+import first.robot.subsystems.SuperStructure;
+import first.robot.subsystems.base.MotorIOTalonFX;
+import first.robot.subsystems.base.SimMotorIOTalonFX;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.drive.GyroIO;
 import first.robot.subsystems.drive.GyroIOPigeon2;
 import first.robot.subsystems.drive.ModuleIO;
 import first.robot.subsystems.drive.ModuleIOSim;
 import first.robot.subsystems.drive.ModuleIOTalonFX;
+import first.robot.subsystems.elevator.ElevatorSubsystem;
+import first.robot.util.ConditionalCallbackManager;
+
+import static first.robot.subsystems.SuperStructure.WantedState.*;
+
 import org.littletonrobotics.junction.networktables.LoggedNetworkChooser;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.driverstation.GenericHID;
+import org.wpilib.driverstation.XboxController;
+import org.wpilib.framework.RobotBase;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 
@@ -33,7 +46,16 @@ import com.pathplanner.lib.auto.AutoBuilder;
  */
 public class RobotContainer {
   // Subsystems
+  private final ConditionalCallbackManager callbackManager;
+  private final RobotState robotState;
+
   private final Drive drive;
+  private final ElevatorSubsystem elevator;
+
+  private final RobotConfiguration configuration;
+  // private final SimulatedRobotState simulatedRobotState;
+
+  private final SuperStructure superStructure;
 
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
@@ -42,7 +64,12 @@ public class RobotContainer {
   private final LoggedNetworkChooser<Command> autoChooser;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
-  public RobotContainer() {
+  public RobotContainer(ConditionalCallbackManager callbackManager) {
+
+    this.callbackManager = callbackManager;
+    configuration = RobotConfiguration.getRobotConfiguration(RobotIdentity.get());
+    robotState = new RobotState();
+    
     switch (Constants.currentMode) {
       case REAL:
         // Real robot, instantiate hardware IO implementations
@@ -117,8 +144,28 @@ public class RobotContainer {
     autoChooser.add(
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.REVERSE));
 
+    elevator = buildElevatorSubsystem();
+
+    superStructure = new SuperStructure(this);
+
     // Configure the button bindings
     configureButtonBindings();
+  }
+
+  public Drive getDriveSubsystem() {
+    return drive;
+  }
+
+  public SuperStructure getSuperStructure() {
+    return superStructure;
+  }
+
+  public RobotState getRobotState() {
+    return robotState;
+  }
+
+  public ElevatorSubsystem getElevatorSubsystem() {
+    return elevator;
   }
 
   /**
@@ -137,7 +184,7 @@ public class RobotContainer {
             () -> -controller.getRightX()));
 
     // Lock to 0° when A button is held
-    controller
+    /* controller
         .a()
         .whileTrue(
             DriveCommands.joystickDriveAtAngle(
@@ -147,11 +194,12 @@ public class RobotContainer {
                 () -> Rotation2d.ZERO));
 
     // Switch to X pattern when X button is pressed
-    controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+    controller.x().onTrue(Commands.runOnce(drive::stopWithX, drive)); */
+
 
     // Reset gyro to 0° when B button is pressed
     controller
-        .b()
+        .leftBumper()
         .onTrue(
             Commands.runOnce(
                     () ->
@@ -159,14 +207,49 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.ZERO)),
                     drive)
                 .ignoringDisable(true));
+
+    controller
+        .a()
+        .onTrue(Commands.runOnce(() -> superStructure.setWantedStateCommand(L1_SCORE)))
+        .onFalse(Commands.runOnce(() -> superStructure.setWantedStateCommand(DEFAULT_STATE)));
+    
+    controller
+        .b()
+        .onTrue(Commands.runOnce(() -> superStructure.setWantedStateCommand(L2_SCORE)))
+        .onFalse(Commands.runOnce(() -> superStructure.setWantedStateCommand(DEFAULT_STATE)));
+
+    controller
+        .x()
+        .onTrue(Commands.runOnce(() -> superStructure.setWantedStateCommand(L3_SCORE)))
+        .onFalse(Commands.runOnce(() -> superStructure.setWantedStateCommand(DEFAULT_STATE)));
+
+    controller
+        .y()
+        .onTrue(Commands.runOnce(() -> superStructure.setWantedStateCommand(L4_SCORE)))
+        .onFalse(Commands.runOnce(() -> superStructure.setWantedStateCommand(DEFAULT_STATE)));
   }
 
-  /**
+   /**
    * Use this to pass the autonomous command to the main {@link Robot} class.
    *
    * @return the command to run in autonomous
    */
-  public Command getAutonomousCommand() {
-    return autoChooser.get();
-  }
+    public Command getAutonomousCommand() {
+        return autoChooser.get();
+    }
+
+    private ElevatorSubsystem buildElevatorSubsystem() {
+        if (RobotBase.isSimulation()) {
+            return new ElevatorSubsystem(
+                robotState,
+                callbackManager,
+                new SimMotorIOTalonFX(configuration.getElevatorConfiguration().getLeaderConfig(), callbackManager));
+        } else {
+            return new ElevatorSubsystem(
+                robotState,
+                callbackManager,
+                new MotorIOTalonFX(configuration.getElevatorConfiguration().getLeaderConfig(), callbackManager));
+        }
+    }
+
 }

@@ -190,6 +190,12 @@ public class MotorIOTalonFX implements MotorIO{
     }
 
     @Override
+    public void setMotionMagicSetpoint(double mechanismPosition, int slot) {
+        talon.setControl(
+                motionMagicPositionControl.withPosition(mechanismPosition).withSlot(slot));
+    }
+
+    @Override
     public void setMotionMagicSetpoint(
             double mechanismPosition,
             double velocity,
@@ -199,6 +205,7 @@ public class MotorIOTalonFX implements MotorIO{
             double feedForwards) {
         talon.setControl(dynamicMotionMagicVoltage
                 .withPosition(mechanismPosition)
+                .withVelocity(velocity)
                 .withAcceleration(acceleration)
                 .withJerk(jerk)
                 .withSlot(slot)
