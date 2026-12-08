@@ -1,0 +1,151 @@
+package frc.robot.subsystems;
+
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.RobotContainer;
+import frc.robot.RobotState;
+import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.elevator.ElevatorSubsystem;
+import org.littletonrobotics.junction.Logger;
+
+@SuppressWarnings("unused")
+public class SuperStructure extends SubsystemBase {
+  private final RobotContainer container;
+  private final RobotState robotState;
+  private final Drive drive;
+  private final ElevatorSubsystem elevator;
+
+  private boolean updateFromVisionEnabled = true;
+
+  private Pose2d currentRobotPose = new Pose2d();
+  private ChassisSpeeds currentChassisSpeeds = new ChassisSpeeds();
+  private double chassisVelocityMagnitude = 0.0;
+  private boolean visionObservationLatch;
+
+  public enum WantedState {
+    STOPPED,
+    DEFAULT_STATE,
+    L1_SCORE,
+    L2_SCORE,
+    L3_SCORE,
+    L4_SCORE,
+    BARGE_SCORE,
+
+    SYS_ID
+  }
+
+  private enum CurrentState {
+    STOPPED,
+    DEFAULT_STATE,
+    HOME,
+    L1_SCORING,
+    L2_SCORING,
+    L3_SCORING,
+    L4_SCORING,
+    BARGE_SCORING,
+
+    SYS_ID
+  }
+
+  private WantedState wantedState = WantedState.DEFAULT_STATE;
+  private CurrentState currentState = CurrentState.DEFAULT_STATE;
+  private ElevatorSubsystem.WantedState elevatorWantedState = ElevatorSubsystem.WantedState.IDLE;
+
+  public SuperStructure(RobotContainer container) {
+    this.container = container;
+    this.drive = container.getDriveSubsystem();
+    this.robotState = container.getRobotState();
+    this.elevator = container.getElevatorSubsystem();
+  }
+
+  @Override
+  public void periodic() {
+    currentRobotPose = robotState.getFieldToRobotPose();
+    // boolean isBlueAlliance = FieldConstants.isBlueAlliance();
+    currentChassisSpeeds = robotState.getMeasuredFieldRelativeSpeeds();
+    chassisVelocityMagnitude =
+        Math.hypot(currentChassisSpeeds.vxMetersPerSecond, currentChassisSpeeds.vyMetersPerSecond);
+
+    currentState = handleStateTransitions();
+
+    Logger.recordOutput("SuperStructure/CurrentState", currentState);
+    Logger.recordOutput("SuperStructure/WantedState", wantedState);
+    Logger.recordOutput("SuperStructure/ElevatorWantedState", elevatorWantedState);
+    Logger.recordOutput("SuperStructure/RobotPose", currentRobotPose);
+
+    applyStates();
+  }
+
+  private CurrentState handleStateTransitions() {
+    return switch (wantedState) {
+      case STOPPED -> CurrentState.STOPPED;
+      case DEFAULT_STATE -> CurrentState.DEFAULT_STATE;
+      case L1_SCORE -> CurrentState.L1_SCORING;
+      case L2_SCORE -> CurrentState.L2_SCORING;
+      case L3_SCORE -> CurrentState.L3_SCORING;
+      case L4_SCORE -> CurrentState.L4_SCORING;
+      case BARGE_SCORE -> CurrentState.BARGE_SCORING;
+
+      case SYS_ID -> CurrentState.SYS_ID;
+    };
+  }
+
+  private void applyStates() {
+    switch (currentState) {
+      case STOPPED -> stopped();
+      case DEFAULT_STATE -> defaultState();
+      case HOME -> homing();
+      case L1_SCORING -> l1Scoring();
+      case L2_SCORING -> l2Scoring();
+      case L3_SCORING -> l3Scoring();
+      case L4_SCORING -> l4Scoring();
+      case BARGE_SCORING -> bargeScoring();
+      case SYS_ID -> {}
+    }
+  }
+
+  private void stopped() {
+    elevator.setWantedState(ElevatorSubsystem.WantedState.IDLE);
+  }
+
+  private void defaultState() {
+    elevator.setWantedState(elevatorWantedState);
+  }
+
+  private void homing() {
+    if (edu.wpi.first.wpilibj.RobotState.isEnabled()) {
+      elevator.setWantedState(ElevatorSubsystem.WantedState.HOME);
+    } else {
+      elevator.manualHome();
+    }
+  }
+
+  public boolean isHomed() {
+    return elevator.isHomed();
+  }
+
+  public void l1Scoring() {
+    elevator.setWantedState(ElevatorSubsystem.WantedState.L1);
+  }
+
+  public void l2Scoring() {
+    elevator.setWantedState(ElevatorSubsystem.WantedState.L2);
+  }
+
+  public void l3Scoring() {
+    elevator.setWantedState(ElevatorSubsystem.WantedState.L3);
+  }
+
+  public void l4Scoring() {
+    elevator.setWantedState(ElevatorSubsystem.WantedState.L4);
+  }
+
+  public void bargeScoring() {
+    elevator.setWantedState(ElevatorSubsystem.WantedState.BARGE);
+  }
+
+  public void setWantedStateCommand(WantedState superState) {
+    this.wantedState = superState;
+  }
+}
