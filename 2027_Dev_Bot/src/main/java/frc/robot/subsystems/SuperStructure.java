@@ -3,6 +3,7 @@ package frc.robot.subsystems;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
 import frc.robot.RobotContainer;
 import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
@@ -126,23 +127,23 @@ public class SuperStructure extends SubsystemBase {
   }
 
   public void l1Scoring() {
-    elevator.setWantedState(ElevatorSubsystem.WantedState.L1);
+    elevator.setWantedState(ElevatorSubsystem.WantedState.MOVE_TO_POSITION, Constants.ElevatorConstants.ELEVATOR_L1);
   }
 
   public void l2Scoring() {
-    elevator.setWantedState(ElevatorSubsystem.WantedState.L2);
+    elevator.setWantedState(ElevatorSubsystem.WantedState.MOVE_TO_POSITION, Constants.ElevatorConstants.ELEVATOR_L2);
   }
 
   public void l3Scoring() {
-    elevator.setWantedState(ElevatorSubsystem.WantedState.L3);
+    elevator.setWantedState(ElevatorSubsystem.WantedState.MOVE_TO_POSITION, Constants.ElevatorConstants.ELEVATOR_L3);
   }
 
   public void l4Scoring() {
-    elevator.setWantedState(ElevatorSubsystem.WantedState.L4);
+    elevator.setWantedState(ElevatorSubsystem.WantedState.MOVE_TO_POSITION, Constants.ElevatorConstants.ELEVATOR_L4);
   }
 
   public void bargeScoring() {
-    elevator.setWantedState(ElevatorSubsystem.WantedState.BARGE);
+    elevator.setWantedState(ElevatorSubsystem.WantedState.MOVE_TO_POSITION, Constants.ElevatorConstants.ELEVATOR_BARGE);
   }
 
   public void setWantedStateCommand(WantedState superState) {

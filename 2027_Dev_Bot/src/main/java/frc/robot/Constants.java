@@ -74,5 +74,8 @@ public class Constants {
 
     public static final double ELEVATOR_STATOR_LIMIT = 60;
     public static final double ELEVATOR_SUPPLY_LIMIT = 80;
+
+    public static final double ELEVATOR_POSITION_TOLERANCE = 0.03;
+    public static final double ELEVATOR_VELOCITY_TOLERANCE = 0.1;
   }
 }

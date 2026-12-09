@@ -284,4 +284,8 @@ public class ServoMotorSubsystem extends SubsystemBase {
   public double getMechanismPositionSetpoint() {
     return mechanismPositionSetpoint;
   }
+
+  public double getCurrentMechanismVelocity() {
+    return inputs.mechanismVelocityPerSecondInMechanismUnits;
+  } 
 }

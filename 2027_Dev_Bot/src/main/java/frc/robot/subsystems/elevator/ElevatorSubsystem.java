@@ -7,15 +7,13 @@ import frc.robot.subsystems.base.servo.ServoWithFollowersSubsystem;
 import frc.robot.util.ConditionalCallbackManager;
 import org.littletonrobotics.junction.Logger;
 
+import edu.wpi.first.math.MathUtil;
+
 public class ElevatorSubsystem extends ServoWithFollowersSubsystem {
   private boolean isHomed = false;
   private static final double zero = Constants.ElevatorConstants.ELEVATOR_ZERO;
-  private static final double L1 = Constants.ElevatorConstants.ELEVATOR_L1;
-  private static final double L2 = Constants.ElevatorConstants.ELEVATOR_L2;
-  private static final double L3 = Constants.ElevatorConstants.ELEVATOR_L3;
-  private static final double L4 = Constants.ElevatorConstants.ELEVATOR_L4;
-  private static final double barge = Constants.ElevatorConstants.ELEVATOR_BARGE;
-  private static final double homingDutyCycle = -0.07;
+  private double wantedPosition = Constants.ElevatorConstants.ELEVATOR_ZERO;
+  private static final double homingDutyCycle = -0.1;
   private static final double homingVelocityThreshold = 0.1;
   private static final double homingSettleTime = 0.1;
   private static final double homingZero = Constants.ElevatorConstants.ELEVATOR_ZERO;
@@ -34,21 +32,13 @@ public class ElevatorSubsystem extends ServoWithFollowersSubsystem {
   public enum WantedState {
     HOME,
     IDLE,
-    L1,
-    L2,
-    L3,
-    L4,
-    BARGE
+    MOVE_TO_POSITION
   }
 
   public enum SystemState {
     HOMING,
     IDLING,
-    MOVING_TO_L1,
-    MOVING_TO_L2,
-    MOVING_TO_L3,
-    MOVING_TO_L4,
-    MOVING_TO_BARGE
+    MOVING_TO_POSITION
   }
 
   private SystemState systemState = SystemState.HOMING;
@@ -75,11 +65,7 @@ public class ElevatorSubsystem extends ServoWithFollowersSubsystem {
     return switch (wantedState) {
       case HOME -> SystemState.HOMING;
       case IDLE -> SystemState.IDLING;
-      case L1 -> SystemState.MOVING_TO_L1;
-      case L2 -> SystemState.MOVING_TO_L2;
-      case L3 -> SystemState.MOVING_TO_L3;
-      case L4 -> SystemState.MOVING_TO_L4;
-      case BARGE -> SystemState.MOVING_TO_BARGE;
+      case MOVE_TO_POSITION -> SystemState.MOVING_TO_POSITION;
     };
   }
 
@@ -88,20 +74,8 @@ public class ElevatorSubsystem extends ServoWithFollowersSubsystem {
       case IDLING -> {
         setMotionMagicSetpoint(zero);
       }
-      case MOVING_TO_L1 -> {
-        setMotionMagicSetpoint(L1);
-      }
-      case MOVING_TO_L2 -> {
-        setMotionMagicSetpoint(L2);
-      }
-      case MOVING_TO_L3 -> {
-        setMotionMagicSetpoint(L3);
-      }
-      case MOVING_TO_L4 -> {
-        setMotionMagicSetpoint(L4);
-      }
-      case MOVING_TO_BARGE -> {
-        setMotionMagicSetpoint(barge);
+      case MOVING_TO_POSITION -> {
+        setMotionMagicSetpoint(wantedPosition);
       }
       case HOMING -> {
         isHomed = home(homingDutyCycle, homingVelocityThreshold, homingSettleTime, homingZero);
@@ -121,6 +95,27 @@ public class ElevatorSubsystem extends ServoWithFollowersSubsystem {
       isHomed = false;
     }
     this.wantedState = wantedState;
+  }
+
+  public void setWantedState(WantedState wantedState, double wantedPosition) {
+    if (wantedState == WantedState.HOME && this.wantedState != WantedState.HOME) {
+      isHomed = false;
+    }
+    this.wantedState = wantedState;
+    this.wantedPosition = wantedPosition;
+  }
+
+  public boolean atSetpoint() {
+    if (!isHomed || systemState != SystemState.MOVING_TO_POSITION) {
+        return false;
+    }
+
+    else {
+      return MathUtil
+          .isNear(getCurrentMechanismRawPosition(), wantedPosition, Constants.ElevatorConstants.ELEVATOR_POSITION_TOLERANCE) &&
+      MathUtil
+          .isNear(getCurrentMechanismVelocity(), 0, Constants.ElevatorConstants.ELEVATOR_VELOCITY_TOLERANCE);
+    }
   }
 
   public void manualHome() {
