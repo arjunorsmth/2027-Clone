@@ -27,6 +27,7 @@ public class SuperStructure extends SubsystemBase {
   public enum WantedState {
     STOPPED,
     DEFAULT_STATE,
+    HOME,
     L1_SCORE,
     L2_SCORE,
     L3_SCORE,
@@ -39,7 +40,7 @@ public class SuperStructure extends SubsystemBase {
   private enum CurrentState {
     STOPPED,
     DEFAULT_STATE,
-    HOME,
+    HOMING,
     L1_SCORING,
     L2_SCORING,
     L3_SCORING,
@@ -82,6 +83,7 @@ public class SuperStructure extends SubsystemBase {
     return switch (wantedState) {
       case STOPPED -> CurrentState.STOPPED;
       case DEFAULT_STATE -> CurrentState.DEFAULT_STATE;
+      case HOME -> CurrentState.HOMING;
       case L1_SCORE -> CurrentState.L1_SCORING;
       case L2_SCORE -> CurrentState.L2_SCORING;
       case L3_SCORE -> CurrentState.L3_SCORING;
@@ -96,7 +98,7 @@ public class SuperStructure extends SubsystemBase {
     switch (currentState) {
       case STOPPED -> stopped();
       case DEFAULT_STATE -> defaultState();
-      case HOME -> homing();
+      case HOMING -> homing();
       case L1_SCORING -> l1Scoring();
       case L2_SCORING -> l2Scoring();
       case L3_SCORING -> l3Scoring();

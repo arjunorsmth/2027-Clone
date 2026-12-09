@@ -222,6 +222,11 @@ public class RobotContainer {
         .y()
         .onTrue(Commands.runOnce(() -> superStructure.setWantedStateCommand(L4_SCORE)))
         .onFalse(Commands.runOnce(() -> superStructure.setWantedStateCommand(DEFAULT_STATE)));
+    
+    controller
+        .povDown()
+        .onTrue(Commands.runOnce(() -> superStructure.setWantedStateCommand(HOME)))
+        .onFalse(Commands.runOnce(() -> superStructure.setWantedStateCommand(DEFAULT_STATE)));
   }
 
   /**
