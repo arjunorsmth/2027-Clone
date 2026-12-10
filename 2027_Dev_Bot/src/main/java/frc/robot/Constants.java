@@ -62,7 +62,7 @@ public class Constants {
 
     public static final double ELEVATOR_GEAR_RATIO_WITH_UNIT_CONVERSIONS = 29.167;
 
-    public static final double ELEVATOR_KP = 40.0;
+    public static final double ELEVATOR_KP = 70.0;
     public static final double ELEVATOR_KI = 0.0;
     public static final double ELEVATOR_KD = 0.0;
     public static final double ELEVATOR_KS = 0.0;
@@ -70,7 +70,7 @@ public class Constants {
     public static final double ELEVATOR_KG = 0.0;
 
     public static final double ELEVATOR_MOTIONMAGIC_VEL = 20;
-    public static final double ELEVATOR_MOTIONMAGIC_ACCEL = 20;
+    public static final double ELEVATOR_MOTIONMAGIC_ACCEL = 10;
 
     public static final double ELEVATOR_STATOR_LIMIT = 60;
     public static final double ELEVATOR_SUPPLY_LIMIT = 80;

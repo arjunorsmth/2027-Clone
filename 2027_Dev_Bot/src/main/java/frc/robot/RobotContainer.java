@@ -225,8 +225,15 @@ public class RobotContainer {
     
     controller
         .povDown()
-        .onTrue(Commands.runOnce(() -> superStructure.setWantedStateCommand(HOME)))
+        .whileTrue(Commands.runOnce(() -> superStructure.setWantedStateCommand(HOME)))
         .onFalse(Commands.runOnce(() -> superStructure.setWantedStateCommand(DEFAULT_STATE)));
+
+    //end effector commands need to go in (in place of getAutonomousCommand)
+    controller
+        .rightTrigger()
+        .and(superStructure.scoringTrigger())
+        .onTrue(getAutonomousCommand())
+        .onFalse(getAutonomousCommand());
   }
 
   /**

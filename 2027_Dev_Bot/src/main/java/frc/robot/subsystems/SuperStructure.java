@@ -3,11 +3,15 @@ package frc.robot.subsystems;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants;
 import frc.robot.RobotContainer;
 import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.elevator.ElevatorSubsystem;
+
+import java.util.function.BooleanSupplier;
+
 import org.littletonrobotics.junction.Logger;
 
 @SuppressWarnings("unused")
@@ -106,6 +110,19 @@ public class SuperStructure extends SubsystemBase {
       case BARGE_SCORING -> bargeScoring();
       case SYS_ID -> {}
     }
+  }
+
+  public BooleanSupplier isReadyToScore() {
+    return () -> 
+        elevator.atSetpoint() 
+        && switch (currentState) {
+          case L1_SCORING, L2_SCORING, L3_SCORING, L4_SCORING, BARGE_SCORING -> true;
+          default -> false;
+        };
+  }
+
+  public Trigger scoringTrigger() {
+    return new Trigger(isReadyToScore());
   }
 
   private void stopped() {
