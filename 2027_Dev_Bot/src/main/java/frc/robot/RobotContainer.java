@@ -10,6 +10,8 @@ package frc.robot;
 import static frc.robot.subsystems.SuperStructure.WantedState.*;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.GenericHID;
@@ -23,6 +25,8 @@ import frc.robot.commands.DriveCommands;
 import frc.robot.configs.RobotConfiguration;
 import frc.robot.configs.RobotIdentity;
 import frc.robot.generated.TunerConstants;
+import frc.robot.lib.BLine.FollowPath;
+import frc.robot.lib.BLine.Path;
 import frc.robot.subsystems.SuperStructure;
 import frc.robot.subsystems.base.MotorIOTalonFX;
 import frc.robot.subsystems.base.SimMotorIOTalonFX;
@@ -68,6 +72,8 @@ public class RobotContainer {
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
+
+  private final Command firstAuto;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer(ConditionalCallbackManager callbackManager) {
@@ -142,6 +148,25 @@ public class RobotContainer {
         break;
     }
 
+    FollowPath.Builder pathBuilder = new FollowPath.Builder(
+      drive,
+      drive::getPose,
+      drive::getChassisSpeeds,
+      drive::runVelocity,
+      new PIDController(2.0, 0.0, 0.0),
+      new PIDController(1.0, 0.0, 0.0),
+      new PIDController(0.2, 0.0, 0.0)
+        ).withDefaultShouldFlip()
+        .withTRatioBasedTranslationHandoffs(true);
+
+    Path firstStraight = new Path("first-straight");
+
+    firstAuto = pathBuilder
+      .withPoseReset(drive::setPose)
+      .build(firstStraight);
+
+    pathBuilder.withPoseReset(ignored -> {});
+
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
 
@@ -160,6 +185,8 @@ public class RobotContainer {
         "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
     autoChooser.addOption(
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+    autoChooser.addOption(
+        "BLine-first-straight", firstAuto);
 
     elevator = buildElevatorSubsystem();
     endEffectorRoller = buildEndEffectorRollerSubsystem();
