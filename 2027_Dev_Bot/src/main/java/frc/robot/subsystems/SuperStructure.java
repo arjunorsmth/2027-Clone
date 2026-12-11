@@ -6,7 +6,6 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants;
 import frc.robot.RobotContainer;
-import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.elevator.ElevatorSubsystem;
 import frc.robot.subsystems.end_effector.EndEffectorRollerSubsystem;
@@ -19,7 +18,6 @@ import org.littletonrobotics.junction.Logger;
 @SuppressWarnings("unused")
 public class SuperStructure extends SubsystemBase {
   private final RobotContainer container;
-  private final RobotState robotState;
   private final Drive drive;
   private final ElevatorSubsystem elevator;
   private final EndEffectorWristSubsystem endEffectorWrist;
@@ -66,7 +64,6 @@ public class SuperStructure extends SubsystemBase {
   public SuperStructure(RobotContainer container) {
     this.container = container;
     this.drive = container.getDriveSubsystem();
-    this.robotState = container.getRobotState();
     this.elevator = container.getElevatorSubsystem();
     this.endEffectorRoller = container.getEndEffectorRollerSubsystem();
     this.endEffectorWrist = container.getEndEffectorWristSubsystem();
@@ -74,9 +71,9 @@ public class SuperStructure extends SubsystemBase {
 
   @Override
   public void periodic() {
-    currentRobotPose = robotState.getFieldToRobotPose();
+    currentRobotPose = drive.getPose();
     // boolean isBlueAlliance = FieldConstants.isBlueAlliance();
-    currentChassisSpeeds = robotState.getMeasuredFieldRelativeSpeeds();
+    currentChassisSpeeds = drive.getChassisSpeeds();
     chassisVelocityMagnitude =
         Math.hypot(currentChassisSpeeds.vxMetersPerSecond, currentChassisSpeeds.vyMetersPerSecond);
 

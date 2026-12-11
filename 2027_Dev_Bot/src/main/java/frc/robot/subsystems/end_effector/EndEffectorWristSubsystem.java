@@ -4,7 +4,6 @@ import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.math.MathUtil;
 import frc.robot.Constants;
-import frc.robot.RobotState;
 import frc.robot.subsystems.base.MotorIO;
 import frc.robot.subsystems.base.servo.ServoMotorSubsystem;
 import frc.robot.util.ConditionalCallbackManager;
@@ -17,8 +16,8 @@ public class EndEffectorWristSubsystem extends ServoMotorSubsystem {
     private final String getLogKeySystemState; 
 
     public EndEffectorWristSubsystem(
-        RobotState robotState, ConditionalCallbackManager callbackManager, MotorIO pivotMotorIO) {
-      super(robotState, callbackManager, pivotMotorIO); 
+        ConditionalCallbackManager callbackManager, MotorIO pivotMotorIO) {
+      super(callbackManager, pivotMotorIO); 
       this.logKeyWantedState = "Subsystem/EndEffectorWrist/WantedState";
       this.getLogKeySystemState = "Subsystem/EndEffectorWrist/SystemState";
     }   

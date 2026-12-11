@@ -3,7 +3,6 @@ package frc.robot.subsystems.end_effector;
 import org.littletonrobotics.junction.Logger;
 
 import frc.robot.Constants;
-import frc.robot.RobotState;
 import frc.robot.subsystems.base.MotorIO;
 import frc.robot.subsystems.base.roller.RollerMotorSubsystem;
 import frc.robot.util.ConditionalCallbackManager;
@@ -13,8 +12,8 @@ public class EndEffectorRollerSubsystem extends RollerMotorSubsystem {
     private final String getLogKeySystemState; 
 
     public EndEffectorRollerSubsystem(
-        RobotState robotState, ConditionalCallbackManager callbackManager, MotorIO rollerMotorIO) {
-      super(robotState, callbackManager, rollerMotorIO); 
+        ConditionalCallbackManager callbackManager, MotorIO rollerMotorIO) {
+      super(callbackManager, rollerMotorIO); 
       this.logKeyWantedState = "Subsystem/EndEffectorRoller/WantedState";
       this.getLogKeySystemState = "Subsystem/EndEffectorRoller/SystemState";
     }   

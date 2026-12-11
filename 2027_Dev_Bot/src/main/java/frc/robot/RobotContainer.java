@@ -12,7 +12,9 @@ import static frc.robot.subsystems.SuperStructure.WantedState.*;
 import com.pathplanner.lib.auto.AutoBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -33,6 +35,10 @@ import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.elevator.ElevatorSubsystem;
 import frc.robot.subsystems.end_effector.EndEffectorRollerSubsystem;
 import frc.robot.subsystems.end_effector.EndEffectorWristSubsystem;
+import frc.robot.subsystems.vision.Vision;
+import frc.robot.subsystems.vision.VisionConstants;
+import frc.robot.subsystems.vision.VisionIO;
+import frc.robot.subsystems.vision.VisionIOLimelight;
 import frc.robot.util.ConditionalCallbackManager;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
@@ -45,9 +51,9 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   // Subsystems
   private final ConditionalCallbackManager callbackManager;
-  private final RobotState robotState;
 
   private final Drive drive;
+  private final Vision vision;
   private final ElevatorSubsystem elevator;
   private final EndEffectorRollerSubsystem endEffectorRoller;
   private final EndEffectorWristSubsystem endEffectorWrist;
@@ -68,7 +74,6 @@ public class RobotContainer {
 
     this.callbackManager = callbackManager;
     configuration = RobotConfiguration.getRobotConfiguration(RobotIdentity.get());
-    robotState = new RobotState();
 
     switch (Constants.currentMode) {
       case REAL:
@@ -82,6 +87,14 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
+
+        vision =
+          new Vision(
+            drive::addVisionMeasurement, 
+            new VisionIOLimelight(VisionConstants.camera0Name, drive::getRotation),
+            new VisionIOLimelight(VisionConstants.camera1Name, drive::getRotation),
+            new VisionIOLimelight(VisionConstants.camera2Name, drive::getRotation),
+            new VisionIOLimelight(VisionConstants.camera3Name, drive::getRotation));
 
         // The ModuleIOTalonFXS implementation provides an example implementation for
         // TalonFXS controller connected to a CANdi with a PWM encoder. The
@@ -111,6 +124,8 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
+
+        vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
         break;
 
       default:
@@ -122,6 +137,8 @@ public class RobotContainer {
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
+
+        vision = new Vision(drive::addVisionMeasurement, new VisionIO() {}, new VisionIO() {});
         break;
     }
 
@@ -160,10 +177,6 @@ public class RobotContainer {
 
   public SuperStructure getSuperStructure() {
     return superStructure;
-  }
-
-  public RobotState getRobotState() {
-    return robotState;
   }
 
   public ElevatorSubsystem getElevatorSubsystem() {
@@ -262,13 +275,11 @@ public class RobotContainer {
   private ElevatorSubsystem buildElevatorSubsystem() {
     if (RobotBase.isSimulation()) {
       return new ElevatorSubsystem(
-          robotState,
           callbackManager,
           new SimMotorIOTalonFX(
               configuration.getElevatorConfiguration().getLeaderConfig(), callbackManager));
     } else {
       return new ElevatorSubsystem(
-          robotState,
           callbackManager,
           new MotorIOTalonFX(
               configuration.getElevatorConfiguration().getLeaderConfig(), callbackManager));
@@ -278,13 +289,11 @@ public class RobotContainer {
   private EndEffectorRollerSubsystem buildEndEffectorRollerSubsystem() {
     if (RobotBase.isSimulation()) {
       return new EndEffectorRollerSubsystem(
-          robotState,
           callbackManager,
           new SimMotorIOTalonFX(
               configuration.getEndEffectorRollerConfig().getRollerConfig(), callbackManager));
     } else {
       return new EndEffectorRollerSubsystem(
-          robotState,
           callbackManager,
           new MotorIOTalonFX(
               configuration.getEndEffectorRollerConfig().getRollerConfig(), callbackManager));
@@ -294,13 +303,11 @@ public class RobotContainer {
   private EndEffectorWristSubsystem buildEndEffectorWristSubsystem() {
     if (RobotBase.isSimulation()) {
       return new EndEffectorWristSubsystem(
-          robotState,
           callbackManager,
           new SimMotorIOTalonFX(
               configuration.getEndEffectorWristConfig().getServoConfig(), callbackManager));
     } else {
       return new EndEffectorWristSubsystem(
-          robotState,
           callbackManager,
           new MotorIOTalonFX(
               configuration.getEndEffectorWristConfig().getServoConfig(), callbackManager));

@@ -1,6 +1,5 @@
 package frc.robot.subsystems.base.servo;
 
-import frc.robot.RobotState;
 import frc.robot.subsystems.base.MotorIO;
 import frc.robot.subsystems.base.MotorIOInputsAutoLogged;
 import frc.robot.subsystems.base.MotorIOTalonFX;
@@ -26,8 +25,8 @@ public class ServoWithFollowersSubsystem extends ServoMotorSubsystem {
   private final String logkeyFollower;
 
   public ServoWithFollowersSubsystem(
-      RobotState robotState, ConditionalCallbackManager callbackManager, MotorIO leaderIO) {
-    super(robotState, callbackManager, leaderIO);
+      ConditionalCallbackManager callbackManager, MotorIO leaderIO) {
+    super(callbackManager, leaderIO);
     DelayedBatchSignalLogger.getInstance()
         .writeString(
             "Phoenix6/TalonFX-" + leaderIO.getConfig().getTalonCANID().getDeviceNumber() + "-Name",
