@@ -31,6 +31,8 @@ import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.elevator.ElevatorSubsystem;
+import frc.robot.subsystems.end_effector.EndEffectorRollerSubsystem;
+import frc.robot.subsystems.end_effector.EndEffectorWristSubsystem;
 import frc.robot.util.ConditionalCallbackManager;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
@@ -47,6 +49,8 @@ public class RobotContainer {
 
   private final Drive drive;
   private final ElevatorSubsystem elevator;
+  private final EndEffectorRollerSubsystem endEffectorRoller;
+  private final EndEffectorWristSubsystem endEffectorWrist;
 
   private final RobotConfiguration configuration;
   // private final SimulatedRobotState simulatedRobotState;
@@ -141,6 +145,8 @@ public class RobotContainer {
         "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
 
     elevator = buildElevatorSubsystem();
+    endEffectorRoller = buildEndEffectorRollerSubsystem();
+    endEffectorWrist = buildEndEffectorWristSubsystem();
 
     superStructure = new SuperStructure(this);
 
@@ -162,6 +168,14 @@ public class RobotContainer {
 
   public ElevatorSubsystem getElevatorSubsystem() {
     return elevator;
+  }
+
+  public EndEffectorRollerSubsystem getEndEffectorRollerSubsystem() {
+    return endEffectorRoller;
+  }
+
+  public EndEffectorWristSubsystem getEndEffectorWristSubsystem() {
+    return endEffectorWrist;
   }
 
   /**
@@ -232,8 +246,8 @@ public class RobotContainer {
     controller
         .rightTrigger()
         .and(superStructure.scoringTrigger())
-        .onTrue(getAutonomousCommand())
-        .onFalse(getAutonomousCommand());
+        .onTrue(Commands.runOnce(() ->endEffectorRoller.setWantedState(EndEffectorRollerSubsystem.WantedState.SCORE)))
+        .onFalse(Commands.runOnce(() ->endEffectorRoller.setWantedState(EndEffectorRollerSubsystem.WantedState.IDLE)));
   }
 
   /**
@@ -258,6 +272,38 @@ public class RobotContainer {
           callbackManager,
           new MotorIOTalonFX(
               configuration.getElevatorConfiguration().getLeaderConfig(), callbackManager));
+    }
+  }
+
+  private EndEffectorRollerSubsystem buildEndEffectorRollerSubsystem() {
+    if (RobotBase.isSimulation()) {
+      return new EndEffectorRollerSubsystem(
+          robotState,
+          callbackManager,
+          new SimMotorIOTalonFX(
+              configuration.getEndEffectorRollerConfig().getRollerConfig(), callbackManager));
+    } else {
+      return new EndEffectorRollerSubsystem(
+          robotState,
+          callbackManager,
+          new MotorIOTalonFX(
+              configuration.getEndEffectorRollerConfig().getRollerConfig(), callbackManager));
+    }
+  }
+
+  private EndEffectorWristSubsystem buildEndEffectorWristSubsystem() {
+    if (RobotBase.isSimulation()) {
+      return new EndEffectorWristSubsystem(
+          robotState,
+          callbackManager,
+          new SimMotorIOTalonFX(
+              configuration.getEndEffectorWristConfig().getServoConfig(), callbackManager));
+    } else {
+      return new EndEffectorWristSubsystem(
+          robotState,
+          callbackManager,
+          new MotorIOTalonFX(
+              configuration.getEndEffectorWristConfig().getServoConfig(), callbackManager));
     }
   }
 }

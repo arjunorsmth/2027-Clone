@@ -78,4 +78,36 @@ public class Constants {
     public static final double ELEVATOR_POSITION_TOLERANCE = 0.03;
     public static final double ELEVATOR_VELOCITY_TOLERANCE = 0.1;
   }
+
+  public static class EndEffectorWristConstants {
+    public static final double END_EFFECTOR_ZERO = 0.0;
+    public static final double END_EFFECTOR_P1 = 20; //degrees
+    public static final double END_EFFECTOR_P2 = 40;
+    public static final double END_EFFECTOR_P3 = 60;
+    public static final double END_EFFECTOR_P4 = 90;
+    public static final double END_EFFECTOR_P5 = 120;
+
+    public static final double END_EFFECTOR_GEAR_RATIO_WITH_UNIT_CONVERSIONS = 40.0/360.0;
+
+    public static final double END_EFFECTOR_KP = 0.0;
+    public static final double END_EFFECTOR_KI = 0.0;
+    public static final double END_EFFECTOR_KD = 0.0;
+    public static final double END_EFFECTOR_KS = 0.0;
+    public static final double END_EFFECTOR_KV = 0.0;
+    public static final double END_EFFECTOR_KG = 0.0;
+
+    public static final double END_EFFECTOR_MOTIONMAGIC_VEL = 0.0;
+    public static final double END_EFFECTOR_MOTIONMAGIC_ACCEL = 0.0;
+
+    public static final double END_EFFECTOR_STATOR_LIMIT = 60;
+    public static final double END_EFFECTOR_SUPPLY_LIMIT = 80;
+
+    public static final double END_EFFECTOR_POSITION_TOLERANCE = 0.0;
+    public static final double END_EFFECTOR_VELOCITY_TOLERANCE = 0.0;
+  }
+
+  public static final class EndEffectorRollerConstants {
+    public static final double SCORING_VOLTAGE_OUTPUT = 1.0;
+    public static final double END_EFFECTOR_ROLLER_GEAR_RATIO = 2.0;
+  }
 }

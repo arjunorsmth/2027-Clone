@@ -37,6 +37,10 @@ public interface RobotConfiguration {
    */
   ElevatorConfig getElevatorConfiguration();
 
+  EndEffectorRollerConfig getEndEffectorRollerConfig();
+
+  EndEffectorWristConfig getEndEffectorWristConfig();
+
   /**
    * Factory method to retrieve the appropriate configuration instance for a robot identity.
    *
