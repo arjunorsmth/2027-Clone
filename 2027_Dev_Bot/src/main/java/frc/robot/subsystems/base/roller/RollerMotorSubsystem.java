@@ -3,7 +3,6 @@ package frc.robot.subsystems.base.roller;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.RobotState;
 import frc.robot.subsystems.base.MotorIO;
 import frc.robot.subsystems.base.MotorIOInputsAutoLogged;
 import frc.robot.util.ConditionalCallbackManager;
@@ -29,7 +28,7 @@ public class RollerMotorSubsystem extends SubsystemBase {
   private final String logKeySetMechanismVelocityPerSecondSetpoint;
 
   public RollerMotorSubsystem(
-      RobotState robotState, ConditionalCallbackManager callbackManager, MotorIO io) {
+      ConditionalCallbackManager callbackManager, MotorIO io) {
     super(io.getConfig().getMotorName());
     DelayedBatchSignalLogger.getInstance()
         .writeString(

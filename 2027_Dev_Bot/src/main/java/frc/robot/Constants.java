@@ -1,5 +1,7 @@
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.RobotBase;
 
 public class Constants {
@@ -62,7 +64,7 @@ public class Constants {
 
     public static final double ELEVATOR_GEAR_RATIO_WITH_UNIT_CONVERSIONS = 29.167;
 
-    public static final double ELEVATOR_KP = 40.0;
+    public static final double ELEVATOR_KP = 70.0;
     public static final double ELEVATOR_KI = 0.0;
     public static final double ELEVATOR_KD = 0.0;
     public static final double ELEVATOR_KS = 0.0;
@@ -70,7 +72,7 @@ public class Constants {
     public static final double ELEVATOR_KG = 0.0;
 
     public static final double ELEVATOR_MOTIONMAGIC_VEL = 20;
-    public static final double ELEVATOR_MOTIONMAGIC_ACCEL = 20;
+    public static final double ELEVATOR_MOTIONMAGIC_ACCEL = 10;
 
     public static final double ELEVATOR_STATOR_LIMIT = 60;
     public static final double ELEVATOR_SUPPLY_LIMIT = 80;
@@ -78,4 +80,41 @@ public class Constants {
     public static final double ELEVATOR_POSITION_TOLERANCE = 0.03;
     public static final double ELEVATOR_VELOCITY_TOLERANCE = 0.1;
   }
+
+  public static class EndEffectorWristConstants {
+    public static final double END_EFFECTOR_ZERO = 0.0;
+    public static final double END_EFFECTOR_P1 = 20; //degrees
+    public static final double END_EFFECTOR_P2 = 40;
+    public static final double END_EFFECTOR_P3 = 60;
+    public static final double END_EFFECTOR_P4 = 90;
+    public static final double END_EFFECTOR_P5 = 120;
+
+    public static final double END_EFFECTOR_GEAR_RATIO_WITH_UNIT_CONVERSIONS = 40.0/360.0;
+
+    public static final double END_EFFECTOR_KP = 0.0;
+    public static final double END_EFFECTOR_KI = 0.0;
+    public static final double END_EFFECTOR_KD = 0.0;
+    public static final double END_EFFECTOR_KS = 0.0;
+    public static final double END_EFFECTOR_KV = 0.0;
+    public static final double END_EFFECTOR_KG = 0.0;
+
+    public static final double END_EFFECTOR_MOTIONMAGIC_VEL = 0.0;
+    public static final double END_EFFECTOR_MOTIONMAGIC_ACCEL = 0.0;
+
+    public static final double END_EFFECTOR_STATOR_LIMIT = 60;
+    public static final double END_EFFECTOR_SUPPLY_LIMIT = 80;
+
+    public static final double END_EFFECTOR_POSITION_TOLERANCE = 0.0;
+    public static final double END_EFFECTOR_VELOCITY_TOLERANCE = 0.0;
+  }
+
+  public static final class EndEffectorRollerConstants {
+    public static final double SCORING_VOLTAGE_OUTPUT = 1.0;
+    public static final double END_EFFECTOR_ROLLER_GEAR_RATIO = 2.0;
+  }
+
+  public static final class FieldConstants {
+    public static final Pose2d exampleScoringPose = new Pose2d(1,1,Rotation2d.k180deg);
+  }
+
 }

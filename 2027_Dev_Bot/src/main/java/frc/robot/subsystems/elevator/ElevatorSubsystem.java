@@ -1,7 +1,6 @@
 package frc.robot.subsystems.elevator;
 
 import frc.robot.Constants;
-import frc.robot.RobotState;
 import frc.robot.subsystems.base.MotorIO;
 import frc.robot.subsystems.base.servo.ServoWithFollowersSubsystem;
 import frc.robot.util.ConditionalCallbackManager;
@@ -22,8 +21,8 @@ public class ElevatorSubsystem extends ServoWithFollowersSubsystem {
   private final String getLogKeySystemState;
 
   public ElevatorSubsystem(
-      RobotState robotState, ConditionalCallbackManager callbackManager, MotorIO leaderIO) {
-    super(robotState, callbackManager, leaderIO);
+      ConditionalCallbackManager callbackManager, MotorIO leaderIO) {
+    super(callbackManager, leaderIO);
 
     this.logKeyWantedState = "Subsystem/Elevator/WantedState";
     this.getLogKeySystemState = "Subsystem/Elevator/SystemState";

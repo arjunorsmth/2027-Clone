@@ -6,7 +6,6 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Robot;
-import frc.robot.RobotState;
 import frc.robot.subsystems.base.MotorIO;
 import frc.robot.subsystems.base.MotorIOInputsAutoLogged;
 import frc.robot.util.ConditionalCallbackManager;
@@ -41,7 +40,7 @@ public class ServoMotorSubsystem extends SubsystemBase {
   private final String logKeySetEncoderPosition;
 
   public ServoMotorSubsystem(
-      RobotState robotState, ConditionalCallbackManager callbackManager, MotorIO io) {
+      ConditionalCallbackManager callbackManager, MotorIO io) {
     super(io.getConfig().getMotorName());
     // TODO: Add DelayedBatchSignalLogger
     this.config = (ServoMotorSubsystemConfig) io.getConfig();

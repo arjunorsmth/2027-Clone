@@ -3,19 +3,25 @@ package frc.robot.subsystems;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants;
 import frc.robot.RobotContainer;
-import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.elevator.ElevatorSubsystem;
+import frc.robot.subsystems.end_effector.EndEffectorRollerSubsystem;
+import frc.robot.subsystems.end_effector.EndEffectorWristSubsystem;
+
+import java.util.function.BooleanSupplier;
+
 import org.littletonrobotics.junction.Logger;
 
 @SuppressWarnings("unused")
 public class SuperStructure extends SubsystemBase {
   private final RobotContainer container;
-  private final RobotState robotState;
   private final Drive drive;
   private final ElevatorSubsystem elevator;
+  // private final EndEffectorWristSubsystem endEffectorWrist;
+  // private final EndEffectorRollerSubsystem endEffectorRoller;
 
   private boolean updateFromVisionEnabled = true;
 
@@ -53,19 +59,21 @@ public class SuperStructure extends SubsystemBase {
   private WantedState wantedState = WantedState.DEFAULT_STATE;
   private CurrentState currentState = CurrentState.DEFAULT_STATE;
   private ElevatorSubsystem.WantedState elevatorWantedState = ElevatorSubsystem.WantedState.IDLE;
+  // private EndEffectorWristSubsystem.WantedState endEffectorWristWantedState = EndEffectorWristSubsystem.WantedState.IDLE;
 
   public SuperStructure(RobotContainer container) {
     this.container = container;
     this.drive = container.getDriveSubsystem();
-    this.robotState = container.getRobotState();
     this.elevator = container.getElevatorSubsystem();
+    // this.endEffectorRoller = container.getEndEffectorRollerSubsystem();
+    // this.endEffectorWrist = container.getEndEffectorWristSubsystem();
   }
 
   @Override
   public void periodic() {
-    currentRobotPose = robotState.getFieldToRobotPose();
+    currentRobotPose = drive.getPose();
     // boolean isBlueAlliance = FieldConstants.isBlueAlliance();
-    currentChassisSpeeds = robotState.getMeasuredFieldRelativeSpeeds();
+    currentChassisSpeeds = drive.getChassisSpeeds();
     chassisVelocityMagnitude =
         Math.hypot(currentChassisSpeeds.vxMetersPerSecond, currentChassisSpeeds.vyMetersPerSecond);
 
@@ -74,6 +82,7 @@ public class SuperStructure extends SubsystemBase {
     Logger.recordOutput("SuperStructure/CurrentState", currentState);
     Logger.recordOutput("SuperStructure/WantedState", wantedState);
     Logger.recordOutput("SuperStructure/ElevatorWantedState", elevatorWantedState);
+    // Logger.recordOutput("SuperStructure/EndEffectorWristWantedState", endEffectorWristWantedState);
     Logger.recordOutput("SuperStructure/RobotPose", currentRobotPose);
 
     applyStates();
@@ -108,12 +117,28 @@ public class SuperStructure extends SubsystemBase {
     }
   }
 
+  public BooleanSupplier isReadyToScore() {
+    return () -> 
+        elevator.atSetpoint() 
+        // && endEffectorWrist.atSetpoint()
+        && switch (currentState) {
+          case L1_SCORING, L2_SCORING, L3_SCORING, L4_SCORING, BARGE_SCORING -> true;
+          default -> false;
+        };
+  }
+
+  public Trigger scoringTrigger() {
+    return new Trigger(isReadyToScore());
+  }
+
   private void stopped() {
     elevator.setWantedState(ElevatorSubsystem.WantedState.IDLE);
+    // endEffectorWrist.setWantedState(EndEffectorWristSubsystem.WantedState.IDLE);
   }
 
   private void defaultState() {
     elevator.setWantedState(elevatorWantedState);
+    // endEffectorWrist.setWantedState(endEffectorWristWantedState);
   }
 
   private void homing() {
@@ -130,22 +155,27 @@ public class SuperStructure extends SubsystemBase {
 
   public void l1Scoring() {
     elevator.setWantedState(ElevatorSubsystem.WantedState.MOVE_TO_POSITION, Constants.ElevatorConstants.ELEVATOR_L1);
+    // endEffectorWrist.setWantedState(EndEffectorWristSubsystem.WantedState.MOVE_TO_POSITION, Constants.EndEffectorWristConstants.END_EFFECTOR_P1);
   }
 
   public void l2Scoring() {
     elevator.setWantedState(ElevatorSubsystem.WantedState.MOVE_TO_POSITION, Constants.ElevatorConstants.ELEVATOR_L2);
+    // endEffectorWrist.setWantedState(EndEffectorWristSubsystem.WantedState.MOVE_TO_POSITION, Constants.EndEffectorWristConstants.END_EFFECTOR_P2);
   }
 
   public void l3Scoring() {
     elevator.setWantedState(ElevatorSubsystem.WantedState.MOVE_TO_POSITION, Constants.ElevatorConstants.ELEVATOR_L3);
+    // endEffectorWrist.setWantedState(EndEffectorWristSubsystem.WantedState.MOVE_TO_POSITION, Constants.EndEffectorWristConstants.END_EFFECTOR_P3);
   }
 
   public void l4Scoring() {
     elevator.setWantedState(ElevatorSubsystem.WantedState.MOVE_TO_POSITION, Constants.ElevatorConstants.ELEVATOR_L4);
+    // endEffectorWrist.setWantedState(EndEffectorWristSubsystem.WantedState.MOVE_TO_POSITION, Constants.EndEffectorWristConstants.END_EFFECTOR_P4);
   }
 
   public void bargeScoring() {
     elevator.setWantedState(ElevatorSubsystem.WantedState.MOVE_TO_POSITION, Constants.ElevatorConstants.ELEVATOR_BARGE);
+    // endEffectorWrist.setWantedState(EndEffectorWristSubsystem.WantedState.MOVE_TO_POSITION, Constants.EndEffectorWristConstants.END_EFFECTOR_P5);
   }
 
   public void setWantedStateCommand(WantedState superState) {
