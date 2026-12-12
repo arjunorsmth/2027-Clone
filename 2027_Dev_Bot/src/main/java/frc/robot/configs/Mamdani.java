@@ -10,15 +10,15 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import frc.robot.Constants;
-import frc.robot.subsystems.base.roller.RollerMotorSubsystemConfig;
-import frc.robot.subsystems.base.servo.ServoMotorSubsystemConfig;
+// import frc.robot.subsystems.base.roller.RollerMotorSubsystemConfig;
+// import frc.robot.subsystems.base.servo.ServoMotorSubsystemConfig;
 import frc.robot.subsystems.base.servo.ServoWithFollowersSubsystemConfig;
 import frc.robot.util.CANDeviceID;
 
 public class Mamdani implements RobotConfiguration {
   private final ElevatorConfig elevatorConfig;
-  private final EndEffectorWristConfig endEffectorWristConfig;
-  private final EndEffectorRollerConfig endEffectorRollerConfig;
+  // private final EndEffectorWristConfig endEffectorWristConfig;
+  // private final EndEffectorRollerConfig endEffectorRollerConfig;
 
   public Mamdani() {
     TalonFXConfiguration elevatorMotorConfigs =
@@ -63,7 +63,7 @@ public class Mamdani implements RobotConfiguration {
 
     elevatorConfig = new ElevatorConfig(leaderElevatorConfig);
 
-    TalonFXConfiguration endEffectorWristMotorConfigs =
+    /* TalonFXConfiguration endEffectorWristMotorConfigs =
         ServoWithFollowersSubsystemConfig.createMotorConfiguration(
                 Constants.EndEffectorWristConstants.END_EFFECTOR_GEAR_RATIO_WITH_UNIT_CONVERSIONS,
                 Constants.EndEffectorWristConstants.END_EFFECTOR_ZERO,
@@ -104,17 +104,18 @@ public class Mamdani implements RobotConfiguration {
         "End Effector Roller Motor", new CANDeviceID(52, "rio"), "Rotations", endEffectorRollerMotorConfig);
 
     endEffectorRollerConfig = new EndEffectorRollerConfig(endEffectorRollerSubsystemConfig);
+    */
   }
 
   public ElevatorConfig getElevatorConfiguration() {
     return elevatorConfig;
   }
 
-  public EndEffectorWristConfig getEndEffectorWristConfig() {
+  /*public EndEffectorWristConfig getEndEffectorWristConfig() {
     return endEffectorWristConfig;
   }
 
   public EndEffectorRollerConfig getEndEffectorRollerConfig() {
     return endEffectorRollerConfig;
-  }
+  }*/
 }

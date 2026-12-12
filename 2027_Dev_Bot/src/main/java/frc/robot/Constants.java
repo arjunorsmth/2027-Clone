@@ -1,5 +1,7 @@
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.RobotBase;
 
 public class Constants {
@@ -109,6 +111,10 @@ public class Constants {
   public static final class EndEffectorRollerConstants {
     public static final double SCORING_VOLTAGE_OUTPUT = 1.0;
     public static final double END_EFFECTOR_ROLLER_GEAR_RATIO = 2.0;
+  }
+
+  public static final class FieldConstants {
+    public static final Pose2d exampleScoringPose = new Pose2d(1,1,Rotation2d.k180deg);
   }
 
 }

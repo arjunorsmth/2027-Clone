@@ -21,6 +21,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.Constants.FieldConstants;
 import frc.robot.commands.DriveCommands;
 import frc.robot.configs.RobotConfiguration;
 import frc.robot.configs.RobotIdentity;
@@ -37,8 +38,8 @@ import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.elevator.ElevatorSubsystem;
-import frc.robot.subsystems.end_effector.EndEffectorRollerSubsystem;
-import frc.robot.subsystems.end_effector.EndEffectorWristSubsystem;
+// import frc.robot.subsystems.end_effector.EndEffectorRollerSubsystem;
+// import frc.robot.subsystems.end_effector.EndEffectorWristSubsystem;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.VisionIO;
@@ -59,8 +60,8 @@ public class RobotContainer {
   private final Drive drive;
   private final Vision vision;
   private final ElevatorSubsystem elevator;
-  private final EndEffectorRollerSubsystem endEffectorRoller;
-  private final EndEffectorWristSubsystem endEffectorWrist;
+  // private final EndEffectorRollerSubsystem endEffectorRoller;
+  // private final EndEffectorWristSubsystem endEffectorWrist;
 
   private final RobotConfiguration configuration;
   // private final SimulatedRobotState simulatedRobotState;
@@ -74,6 +75,8 @@ public class RobotContainer {
   private final LoggedDashboardChooser<Command> autoChooser;
 
   private final Command firstAuto;
+
+  private final FollowPath.Builder runTimeBuilder;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer(ConditionalCallbackManager callbackManager) {
@@ -148,7 +151,16 @@ public class RobotContainer {
         break;
     }
 
-    FollowPath.Builder pathBuilder = new FollowPath.Builder(
+    runTimeBuilder = new FollowPath.Builder(
+      drive, 
+      drive::getPose, 
+      drive::getChassisSpeeds, 
+      drive::runVelocity, 
+      new PIDController(2, 0, 0), 
+      new PIDController(1, 0, 0), 
+      new PIDController(0.2, 0, 0));
+
+    FollowPath.Builder autoPathBuilder = new FollowPath.Builder(
       drive,
       drive::getPose,
       drive::getChassisSpeeds,
@@ -161,11 +173,11 @@ public class RobotContainer {
 
     Path firstStraight = new Path("first-straight");
 
-    firstAuto = pathBuilder
+    firstAuto = autoPathBuilder
       .withPoseReset(drive::setPose)
       .build(firstStraight);
 
-    pathBuilder.withPoseReset(ignored -> {});
+    autoPathBuilder.withPoseReset(ignored -> {});
 
     // Set up auto routines
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
@@ -189,8 +201,8 @@ public class RobotContainer {
         "BLine-first-straight", firstAuto);
 
     elevator = buildElevatorSubsystem();
-    endEffectorRoller = buildEndEffectorRollerSubsystem();
-    endEffectorWrist = buildEndEffectorWristSubsystem();
+    // endEffectorRoller = buildEndEffectorRollerSubsystem();
+    // endEffectorWrist = buildEndEffectorWristSubsystem();
 
     superStructure = new SuperStructure(this);
 
@@ -201,6 +213,7 @@ public class RobotContainer {
   public Drive getDriveSubsystem() {
     return drive;
   }
+  
 
   public SuperStructure getSuperStructure() {
     return superStructure;
@@ -210,14 +223,14 @@ public class RobotContainer {
     return elevator;
   }
 
-  public EndEffectorRollerSubsystem getEndEffectorRollerSubsystem() {
+  /* public EndEffectorRollerSubsystem getEndEffectorRollerSubsystem() {
     return endEffectorRoller;
   }
 
   public EndEffectorWristSubsystem getEndEffectorWristSubsystem() {
     return endEffectorWrist;
   }
-
+  */
   /**
    * Use this method to define your button->command mappings. Buttons can be created by
    * instantiating a {@link GenericHID} or one of its subclasses ({@link
@@ -282,12 +295,17 @@ public class RobotContainer {
         .whileTrue(Commands.runOnce(() -> superStructure.setWantedStateCommand(HOME)))
         .onFalse(Commands.runOnce(() -> superStructure.setWantedStateCommand(DEFAULT_STATE)));
 
-    //end effector commands need to go in (in place of getAutonomousCommand)
     controller
+        .a()
+        .whileTrue(Commands.deferredProxy(() -> runTimeBuilder.build(new Path(new Path.Waypoint(FieldConstants.exampleScoringPose)))));
+
+    //end effector commands need to go in (in place of getAutonomousCommand)
+    /* controller
         .rightTrigger()
         .and(superStructure.scoringTrigger())
         .onTrue(Commands.runOnce(() ->endEffectorRoller.setWantedState(EndEffectorRollerSubsystem.WantedState.SCORE)))
         .onFalse(Commands.runOnce(() ->endEffectorRoller.setWantedState(EndEffectorRollerSubsystem.WantedState.IDLE)));
+    */
   }
 
   /**
@@ -313,7 +331,7 @@ public class RobotContainer {
     }
   }
 
-  private EndEffectorRollerSubsystem buildEndEffectorRollerSubsystem() {
+  /* private EndEffectorRollerSubsystem buildEndEffectorRollerSubsystem() {
     if (RobotBase.isSimulation()) {
       return new EndEffectorRollerSubsystem(
           callbackManager,
@@ -340,4 +358,5 @@ public class RobotContainer {
               configuration.getEndEffectorWristConfig().getServoConfig(), callbackManager));
     }
   }
+  */
 }
