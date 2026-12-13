@@ -20,6 +20,7 @@ import edu.wpi.first.units.measure.*;
 import frc.robot.util.CANDeviceID;
 import frc.robot.util.ConditionalCallbackManager;
 import frc.robot.util.StatusSignalRefresher;
+import frc.robot.util.TunableTalonFXGains;
 
 /*
  DutyCycleOut and VoltageOut are open loop control (based on the motor and don't use feedback for a certain output)
@@ -69,6 +70,8 @@ public class MotorIOTalonFX implements MotorIO {
   protected final double MotorRotationsToMechanismUnitsRatio;
   protected final String mechanismEndUnit;
 
+  private final TunableTalonFXGains tunableGains;
+
   public MotorIOTalonFX(BaseMotorConfig config, ConditionalCallbackManager callbackManager) {
     this.config = config;
     talon = new TalonFX(config.getTalonCANID().getDeviceNumber(), config.getTalonCANID().getBus());
@@ -87,6 +90,8 @@ public class MotorIOTalonFX implements MotorIO {
     mechanismAccelerationSignal = talon.getAcceleration();
     dutyCycleVoltageSignal = talon.getDutyCycle();
     torqueCurrentSignal = talon.getTorqueCurrent();
+
+    tunableGains = new TunableTalonFXGains(config.getMotorName(), talon, config.getMotorConfig().Slot0);
 
     callbackManager.registerOneTimeCallback(
         () -> {
@@ -192,6 +197,11 @@ public class MotorIOTalonFX implements MotorIO {
   public void setMotionMagicConfig(MotionMagicConfigs config) {
     this.config.getMotorConfig().MotionMagic = config;
     talon.getConfigurator().apply(config);
+  }
+
+  @Override
+  public void updateTuning() {
+    tunableGains.update();
   }
 
   @Override

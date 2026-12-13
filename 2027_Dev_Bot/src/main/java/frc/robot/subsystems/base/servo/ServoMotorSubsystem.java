@@ -287,4 +287,8 @@ public class ServoMotorSubsystem extends SubsystemBase {
   public double getCurrentMechanismVelocity() {
     return inputs.mechanismVelocityPerSecondInMechanismUnits;
   } 
+
+  public void updateTuning() {
+    io.updateTuning();
+  }
 }

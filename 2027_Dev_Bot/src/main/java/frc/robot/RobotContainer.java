@@ -299,6 +299,9 @@ public class RobotContainer {
         .a()
         .whileTrue(Commands.deferredProxy(() -> runTimeBuilder.build(new Path(new Path.Waypoint(FieldConstants.exampleScoringPose)))));
 
+    controller.povLeft().whileTrue(
+        Commands.run(elevator::updateTuning));
+
     //end effector commands need to go in (in place of getAutonomousCommand)
     /* controller
         .rightTrigger()

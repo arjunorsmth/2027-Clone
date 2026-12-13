@@ -98,4 +98,6 @@ public interface MotorIO {
       double feedforward) {}
 
   default void setMotionMagicConfig(MotionMagicConfigs config) {}
+
+  default void updateTuning() {}
 }

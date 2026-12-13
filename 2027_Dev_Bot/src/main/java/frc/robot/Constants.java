@@ -23,7 +23,7 @@ public class Constants {
   }
 
   public static final boolean useMapleSim = false;
-  public static final boolean tuningMode = false;
+  public static final boolean tuningMode = true;
   public static boolean disableHAL = false;
 
   public static class BaseSubsystems {

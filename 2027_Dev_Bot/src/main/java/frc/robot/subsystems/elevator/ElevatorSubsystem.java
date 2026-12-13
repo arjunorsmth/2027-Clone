@@ -19,6 +19,11 @@ public class ElevatorSubsystem extends ServoWithFollowersSubsystem {
 
   private final String logKeyWantedState;
   private final String getLogKeySystemState;
+  private final String logKeyMeasuredPosition;
+  private final String logKeyMeasuredVelocity;
+  private final String logKeySetpoint;
+  private final String logKeyAtSetpoint;
+  private final String logKeyPositionError;
 
   public ElevatorSubsystem(
       ConditionalCallbackManager callbackManager, MotorIO leaderIO) {
@@ -26,6 +31,11 @@ public class ElevatorSubsystem extends ServoWithFollowersSubsystem {
 
     this.logKeyWantedState = "Subsystem/Elevator/WantedState";
     this.getLogKeySystemState = "Subsystem/Elevator/SystemState";
+    this.logKeyMeasuredPosition = "Subsystem/Elevator/MeasuredPosition";
+    this.logKeyMeasuredVelocity = "Subsystem/Elevator/MeasuredVelocity";
+    this.logKeySetpoint = "Subsystem/Elevator/Setpoint";
+    this.logKeyAtSetpoint = "Subsystem/Elevator/AtSetpoint";
+    this.logKeyPositionError = "Subsystem/Elevator/PositionError";
   }
 
   public enum WantedState {
@@ -49,6 +59,11 @@ public class ElevatorSubsystem extends ServoWithFollowersSubsystem {
     systemState = handleStateTransition();
     Logger.recordOutput(logKeyWantedState, wantedState);
     Logger.recordOutput(getLogKeySystemState, systemState);
+    Logger.recordOutput(logKeyMeasuredPosition, getCurrentMechanismRawPosition());
+    Logger.recordOutput(logKeyMeasuredVelocity, getCurrentMechanismVelocity());
+    Logger.recordOutput(logKeySetpoint, getMechanismPositionSetpoint());
+    Logger.recordOutput(logKeyAtSetpoint, atSetpoint());
+    Logger.recordOutput(logKeyPositionError, getMechanismPositionSetpoint() - getCurrentMechanismRawPosition());
     applyState();
   }
 
